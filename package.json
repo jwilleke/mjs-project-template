@@ -64,7 +64,10 @@
   "overrides": {
     "esbuild": "0.28.1",
     "katex": "0.19.0",
-    "smol-toml": "1.9.1"
+    "smol-toml": "1.9.1",
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.8"
+    }
   },
   "engines": {
     "node": ">=20.0.0",
