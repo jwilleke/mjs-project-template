@@ -1,9 +1,14 @@
 # Workflow: issues, labels, the board, and verification
 
-How work is tracked and landed in the repos on
-[project 5](https://github.com/users/jwilleke/projects/5): ngdpbase, ngdpbase-addons,
-ngdp-accounting-addons, yourphr and mjs-project-template. This is the one full copy; each repo's
-`AGENTS.md` carries the short version for agents and links here.
+How work is tracked and landed in the repos on two boards, set up the same way:
+
+| Board | Repos |
+|---|---|
+| [project 5](https://github.com/users/jwilleke/projects/5) | ngdpbase, ngdpbase-addons, ngdp-accounting-addons, yourphr, mjs-project-template |
+| [project 6, HomeLab](https://github.com/users/jwilleke/projects/6) | homelab, mj-infra-flux, mjs-ha |
+
+This is the one full copy; each repo's `AGENTS.md` carries the short version for agents and links
+here.
 
 Decided in [#120](https://github.com/jwilleke/mjs-project-template/issues/120).
 
@@ -15,13 +20,14 @@ board's Priority and Status fields:
 - [`project-sync.yml`](https://github.com/jwilleke/ngdpbase/blob/master/.github/workflows/project-sync.yml)
   in ngdpbase holds the logic; the other repos call it from their own `project-sync.yml`.
 - It runs on every issue event (opened, closed, reopened, labelled, unlabelled, transferred) and
-  nightly over the whole board. It also adds any open issue that is missing.
+  nightly over the whole board (from ngdpbase for project 5, from homelab for project 6). It also
+  adds any open issue that is missing.
 - The sync is one way. A card moved by hand on the board is moved back on the next run. To move a
   card, change the issue's labels; the board's side panel can do that.
 
-Adding a repo to the board: copy the caller `.github/workflows/project-sync.yml` from any of the
-repos above and set the repo secret `PROJECT_SYNC_TOKEN` (a classic personal access token with the
-`project` scope).
+Adding a repo to a board: copy the caller `.github/workflows/project-sync.yml` from a repo on that
+board (its `project_number` names the board) and set the repo secret `PROJECT_SYNC_TOKEN` (a
+classic personal access token with the `project` scope).
 
 The board holds issues only. A pull request shows on its issue's card, in the __Linked pull
 requests__ field.
@@ -90,7 +96,7 @@ Everything else, agents decide and a peer checks.
 
 ## Verification
 
-In the repos on the board, a second agent account checks every change before it lands.
+In the repos on either board, a second agent account checks every change before it lands.
 guswillecke and cwillecke review each other; the operator decides which model each runs.
 
 1. The author opens a pull request and comments __How to verify__: what changed, the commands run
