@@ -6,12 +6,18 @@
 
 <!-- List the key changes. -->
 
-## Test Plan
+## How to verify
 
-- [ ] `npm run lint` passes
-- [ ] `npm run typecheck` passes
-- [ ] `npm run test` passes
-- [ ] `npm run build` succeeds
+<!-- Required. The reviewing agent works from this section: https://github.com/jwilleke/mjs-project-template/blob/master/docs/workflow.md#verification -->
+
+What changed:
+
+Commands run, and the output that shows they passed:
+
+```text
+```
+
+What to check:
 
 ## Checklist
 
