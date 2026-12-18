@@ -58,6 +58,19 @@ At most one state label per issue. An issue keeps its priority while it carries 
 - `needs-answer` and `blocked` always come with a comment saying what is needed and from whom.
 - `needs-verify` is only for what a pull request review cannot check, such as a live run.
 
+## Resuming work
+
+There is no `TODO.md`; the board is the backlog view
+([#141](https://github.com/jwilleke/mjs-project-template/issues/141)). Where a session stopped is
+kept on the board too, so it reaches any machine without a commit:
+
+- At session end, `/wrap` makes sure every issue left unfinished carries `in-progress`, and comments
+  on each a pointer starting `▶ Resume here`: where it stopped, what is half-done or running, and
+  the next step.
+- At session start, `/context` and `/work-alone` read the In Progress column
+  (`gh issue list -l in-progress`) and the latest `▶ Resume here` comment on each card.
+- `/pstatus` ranks the open work in chat and links the board; it writes no file.
+
 ## Closing
 
 - A closed issue goes to Done.

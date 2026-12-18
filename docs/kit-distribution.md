@@ -1,7 +1,7 @@
 ---
 title: Kit Distribution
 description: How the agent kit reaches downstream repos, who owns which file, and why it is not an npm package.
-last_updated: "2026-08-16"
+last_updated: "2026-12-18"
 ---
 
 # Kit Distribution
@@ -58,12 +58,12 @@ file's contents, is what decides whether a local edit survives.
 | `overwrite-template` | __Destroyed.__ Copied from `templates/<template>` every run. | `.github/workflows/kit-sync.yml` |
 | `overwrite-or-suffix` | __Preserved.__ If the repo already owns that filename with its own content, the kit installs its copy as `<name>-kit.<ext>` and leaves yours alone. Once suffixed, always suffixed. | `.claude/commands/semver.md` |
 | `managed-block` | __Destroyed inside the markers__, preserved outside them | `AGENTS.md` between `KIT:START` and `KIT:END` |
-| `create-if-absent` | __Preserved.__ Written only when the file does not exist. | `TODO.md`, `CLAUDE.md`, `private/project_log.md`, `.vscode/extensions.json`, `.github/workflows/markdown-lint.yml`, `.gitleaks.toml`, `.gitguardian.yaml`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md` |
+| `create-if-absent` | __Preserved.__ Written only when the file does not exist. | `CLAUDE.md`, `private/project_log.md`, `.vscode/extensions.json`, `.github/workflows/markdown-lint.yml`, `.gitleaks.toml`, `.gitguardian.yaml`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md` |
 | `merge` | __Preserved.__ Missing lines appended, nothing removed. | `.gitignore` (adds `private/`, `.claude/settings.local.json`, `.claude/worktrees/`) |
 | `unignore` | Removes a blanket `.claude/` or `CLAUDE.md` ignore so kit files get tracked; `.claude/settings.local.json` stays ignored | `.gitignore` |
 | `migrate` | One-time move, runs before create-if-absent | `docs/project_log.md` → `private/project_log.md` |
 | `supersede` | Deletes the file it replaces | `.markdownlint.json` → `.markdownlint.jsonc` → `.markdownlint-cli2.jsonc` |
-| `retire` | Deletes commands the kit no longer ships | `.claude/commands/check-todos.md`, `.claude/commands/status.md` |
+| `retire` | Deletes files the kit no longer ships | `.claude/commands/check-todos.md`, `.claude/commands/status.md`, `TODO.md` (kept, with a warning, when the repo wrote its own content below `<!-- KIT:END -->`) |
 
 The last four are not per-file lists, so they stay in `install-kit.sh`; the rest come from the
 manifest.

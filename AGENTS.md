@@ -198,7 +198,7 @@ npm run build            # Build project (TypeScript -> dist/)
 npm start                # Run built project
 
 # Code Quality
-npm run lint             # Lint code, templates and TODO bands
+npm run lint             # Lint code and templates
 npm run lint:fix         # Auto-fix lint issues
 npm run format           # Format with Prettier
 

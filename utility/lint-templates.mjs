@@ -2,7 +2,7 @@
 // lint-templates.mjs — lint what the kit SHIPS, not just what it stores.
 //
 // The kit's own `npm run lint:md` globs `**/*.md`, which never matches
-// `templates/*.tmpl`. So the files that become a consumer's TODO.md, CLAUDE.md,
+// `templates/*.tmpl`. So the files that become a consumer's CLAUDE.md,
 // AGENTS.md and project log were the only markdown in the repo nobody linted —
 // and they shipped violating the kit's own rules, turning the markdown-lint
 // workflow the kit ALSO seeds red on a consumer's first commit.
@@ -31,7 +31,6 @@ function render(name) {
 const out = mkdtempSync(join(tmpdir(), 'kit-templates-'));
 
 try {
-  writeFileSync(join(out, 'TODO.md'), render('TODO.md.tmpl'));
   writeFileSync(join(out, 'CLAUDE.md'), render('CLAUDE.md.tmpl'));
   writeFileSync(join(out, 'project_log.md'), render('project_log.md.tmpl'));
 

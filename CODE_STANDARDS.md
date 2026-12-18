@@ -81,7 +81,7 @@ Key rules:
 Run linting:
 
 ```bash
-npm run lint          # ESLint, templates and TODO bands (not markdown)
+npm run lint          # ESLint and templates (not markdown)
 npm run lint:code     # ESLint only
 ```
 
@@ -224,7 +224,7 @@ The pre-commit hook runs via lint-staged:
 Run the full lint manually:
 
 ```bash
-npm run lint          # ESLint, templates and TODO bands (not markdown)
+npm run lint          # ESLint and templates (not markdown)
 ```
 
 ## Package Standards

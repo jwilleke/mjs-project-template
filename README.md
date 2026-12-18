@@ -23,7 +23,7 @@ cp .env.example .env     # Edit with your values
 ### Verify
 
 ```bash
-npm run lint             # Lint code, templates and TODO bands
+npm run lint             # Lint code and templates
 npm run typecheck        # TypeScript type checking
 npm run test             # Run tests
 npm run build            # Build project
@@ -35,7 +35,7 @@ npm run build            # Build project
 npm run dev              # Start development server (tsx)
 npm run build            # Build project (TypeScript -> dist/)
 npm start                # Run built project
-npm run lint             # Lint code, templates and TODO bands
+npm run lint             # Lint code and templates
 npm run lint:fix         # Auto-fix lint issues
 npm run format           # Format with Prettier
 npm run test             # Run tests (Vitest)
