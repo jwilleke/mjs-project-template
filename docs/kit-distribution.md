@@ -397,8 +397,8 @@ So the exit codes read:
 The last row is the one that matters: once the issue is the only notification, failing to open it is
 the real breakage, so a missing `GITHUB_TOKEN` on a repo that IS behind exits 2 rather than shrugging.
 
-The issue is created graded `P2`, because the kit's own `/pstatus` labels any unplaced issue
-`needs-triage` — an unlabelled drift issue would arrive in every consumer already flagged as
+The issue is created graded `P2`, because the kit's own `/pstatus` bands any unplaced issue as
+Needs triage — an unlabelled drift issue would arrive in every consumer already flagged as
 awaiting a decision nobody needs to make. Labels are set on __create only__: re-asserting them on
 update would overrule a human who deliberately regraded the issue `deferred` during a freeze. If a
 repo has never run `utility/sync-labels.sh`, GitHub rejects the whole create over the unknown label,

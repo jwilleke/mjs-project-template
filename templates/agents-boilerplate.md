@@ -32,7 +32,7 @@ Priority labels are mutually exclusive and mean:
 - `P0` — __Broken. Stop all work and fix it.__ (production down / blocked / security breach)
 - `P1` — __Delivers value to the mission.__
 - `P2` — __Nice to have.__
-- `needs-triage` — awaiting a priority decision.
+- No priority label — awaiting a priority decision. There is no label for it.
 
 State labels say why an issue is not being worked right now. At most one per issue, kept alongside its priority; none means ready to work:
 

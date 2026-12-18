@@ -40,7 +40,7 @@ That needs `permissions: issues: write`. A check that opened a fresh issue per r
 everyone to ignore it.
 
 The issue is created graded `P2` (override with `--label`, suppress with `--no-labels`) so
-`/pstatus` bands it instead of flagging it `needs-triage`. Labels are applied on create only, so a
+`/pstatus` bands it by priority instead of under Needs triage. Labels are applied on create only, so a
 human regrade sticks.
 
 ## What is in the package
