@@ -301,12 +301,31 @@ work lives in its children.
   `[#333](https://github.com/owner/repo/issues/333)`. This applies in commit messages, PR
   descriptions, comments, and any agent output. Use `/issues/N` for issues and `/pull/N` for PRs.
 
+### State labels
+
+Priority (`P0` / `P1` / `P2`) says how important an issue is. A state label says why it is not being
+worked right now. An issue carries at most one state label, and keeps its priority while it does; no
+state label means it is ready to work.
+
+- `in-progress` — an agent is working on it. Set it when you start, clear it when you stop.
+- `needs-answer` — waiting on the operator to answer a question. Post the question as a comment.
+- `needs-verify` — done, but needs a check a PR review cannot cover, such as a live run. Comment
+  what to check.
+- `blocked` — waiting on an outside party. Comment what is needed and from whom.
+- `deferred` — parked on purpose.
+
+When stuck, do not stop: set the state label, comment, and move to the next issue.
+
 ### Approval and closing
 
-- When work is complete but needs human sign-off, apply `in-review` and comment with what was done,
-  what the human needs to verify, and what action closes it. Never self-close an issue or PR.
-- Always remove `in-review` when closing. A closed item keeping the label makes it stop meaning
-  "awaiting a decision", and the queue it drives stops being trustworthy.
+- Where a second agent account reviews the repo's work, work lands through a PR that the account
+  other than the author reviews. The reviewer approves and merges. Before review, the author comments how to verify: what changed, the commands run and their
+  output, and what to check.
+- Changes to architecture (anything that would change the repo's `ARCHITECTURE.md`), security, or
+  auth need the operator's answer before work starts: post the plan and questions, set
+  `needs-answer`, and move on.
+- Always remove the state label when closing. A closed item that keeps one makes the label stop
+  meaning what it says, and the queue it drives stops being trustworthy.
 
 ## GitHub Workflow
 
