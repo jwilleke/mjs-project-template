@@ -99,6 +99,10 @@ guswillecke and cwillecke review each other; the operator decides which model ea
 3. The reviewer approves and merges. An agent never approves or merges its own pull request.
 4. If something can only be checked live, the issue gets `needs-verify` with what to check.
 
+Dependabot pull requests need the same one approval. A peer agent approves a patch or minor update
+when every required check passes, and auto-merge then merges it; a major update gets a full review.
+GitHub Actions is not allowed to approve pull requests.
+
 Branch protection enforces one approval and passing checks
 ([#127](https://github.com/jwilleke/mjs-project-template/issues/127)).
 
