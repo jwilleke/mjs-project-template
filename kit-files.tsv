@@ -55,7 +55,6 @@ overwrite	utility/kit-sync.sh	-	canonical
 overwrite-or-suffix	.claude/commands/semver.md	-	canonical
 
 managed-block	AGENTS.md	agents-boilerplate.md	docs
-create-if-absent-stamped	TODO.md	TODO.md.tmpl	docs
 create-if-absent-stamped	CLAUDE.md	CLAUDE.md.tmpl	docs
 create-if-absent-stamped	private/project_log.md	project_log.md.tmpl	docs
 

@@ -25,7 +25,7 @@ Reads and summarizes the AGENTS.md file to get the current project state.
 - Current progress and status
 - Architecture and technology stack
 - Known blockers or issues
-- TODO items and next priorities
+- In-progress issues and their latest `▶ Resume here` comment
 
 When to use: At the start of each session to understand what's been done and what needs attention.
 
@@ -39,7 +39,7 @@ When to use: At the start of each session to understand what's been done and wha
 
 File: `commands/pstatus.md`
 
-Ranked briefing that surfaces security first, ranks open work by priority, regenerates `TODO.md`, and recommends a single next step. It is read-only and does not start work.
+Ranked briefing that surfaces security first, ranks open work by priority in chat, links the board, and recommends a single next step. It writes no file and does not start work.
 
 #### What it shows
 

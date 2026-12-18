@@ -26,6 +26,30 @@ const repo = mkdtempSync(join(tmpdir(), 'kit-fresh-'));
 
 const failures = [];
 
+// What earlier kits generated as TODO.md (#141): a resume block, the bands between
+// the KIT markers, and the kit's own comment below KIT:END.
+const KIT_TODO = [
+  '# TODO',
+  '',
+  '<!-- RESUME:START -->',
+  '## ▶ Resume here',
+  '',
+  '- Next steps: none',
+  '<!-- RESUME:END -->',
+  '',
+  '<!-- KIT:START v0.0.0 — managed by mjs-project-template; add your own sections below KIT:END -->',
+  '',
+  '## 🔴 P0 — Security & Critical',
+  '',
+  '*None.*',
+  '',
+  '<!-- KIT:END -->',
+  '',
+  '<!-- Everything below this marker is yours. /pstatus regenerates the bands above and',
+  '     never touches anything down here. -->',
+  ''
+].join('\n');
+
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
     cwd: repo,
@@ -330,6 +354,43 @@ try {
     again.stdout
   );
 
+  // #141: the kit no longer ships TODO.md — the boards are the backlog view. A
+  // sync deletes a TODO.md that holds only what the kit generated, and keeps one
+  // with the repo's own content below KIT:END, saying so, because that content
+  // was never the kit's to delete.
+  const todo = join(repo, 'TODO.md');
+  check('a fresh install creates no TODO.md', readOrNull(todo) === null);
+
+  writeFileSync(todo, KIT_TODO);
+  const todoDry = run(join(root, 'install-kit.sh'), ['--dry-run', repo]);
+  check(
+    '--dry-run reports the TODO.md retirement and leaves the file',
+    readOrNull(todo) !== null && /\[dry-run\] remove retired: TODO\.md/.test(todoDry.stdout),
+    todoDry.stdout
+  );
+  run(join(root, 'install-kit.sh'), [repo]);
+  check('a kit-generated TODO.md is deleted', readOrNull(todo) === null);
+
+  writeFileSync(todo, `${KIT_TODO}\n## Our links\n\n- REPO-OWNS-THIS\n`);
+  const ownTodo = run(join(root, 'install-kit.sh'), [repo]);
+  check(
+    'a TODO.md with repo content below KIT:END is kept, with a warning',
+    (readOrNull(todo) ?? '').includes('REPO-OWNS-THIS') &&
+      /WARNING: keeping TODO\.md/.test(ownTodo.stderr),
+    ownTodo.stderr
+  );
+
+  writeFileSync(todo, '# Our own list\n\n- something we wrote by hand\n');
+  const handTodo = run(join(root, 'install-kit.sh'), [repo]);
+  check(
+    'a TODO.md the kit did not generate is kept, with a warning',
+    readOrNull(todo) !== null && /WARNING: keeping TODO\.md/.test(handTodo.stderr),
+    handTodo.stderr
+  );
+
+  // --retire removes a kit-generated one as well; it is checked with the rest below.
+  writeFileSync(todo, KIT_TODO);
+
   // --retire (#66). The flag deletes a file in a repo the operator is not working
   // in, so it is checked here rather than left to a manual run: what it removes,
   // what it must not touch, and that it refuses the kit source repo — where
@@ -362,10 +423,10 @@ try {
     !existsSync(join(repo, '.agent-kit.json')),
     retire.stdout
   );
+  check('--retire removes a kit-generated TODO.md (#141)', !existsSync(todo), retire.stdout);
   check(
     "--retire keeps create-if-absent files, which are the repo's own once written",
-    existsSync(join(repo, 'TODO.md')) &&
-      existsSync(join(repo, 'CLAUDE.md')) &&
+    existsSync(join(repo, 'CLAUDE.md')) &&
       existsSync(join(repo, 'private/project_log.md')),
     retire.stdout
   );

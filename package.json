@@ -9,7 +9,7 @@
     "dev": "tsx src/index.ts",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/index.js",
-    "lint": "npm run lint:code && npm run lint:templates && npm run lint:todo",
+    "lint": "npm run lint:code && npm run lint:templates",
     "lint:code": "eslint src/ bin/ utility/",
     "lint:md": "markdownlint-cli2",
     "lint:md:fix": "markdownlint-cli2 --fix",
@@ -25,8 +25,7 @@
     "typecheck": "tsc --noEmit",
     "prepare": "husky",
     "lint:templates": "node utility/lint-templates.mjs",
-    "lint:install": "node utility/lint-fresh-install.mjs",
-    "lint:todo": "node utility/lint-todo.mjs"
+    "lint:install": "node utility/lint-fresh-install.mjs"
   },
   "lint-staged": {
     "src/**/*.ts": [
