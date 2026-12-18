@@ -88,8 +88,7 @@ The bands, in this order (issues __and__ PRs share these bands):
 - `🟠 P1`
 - `🟡 P2`
 - `🔵 Needs verify` (items labeled `needs-verify` — work complete and pushed, awaiting a check a PR
-  review cannot cover; was `needs-verify`.
-  decision to close; takes precedence over a priority label so it surfaces as "ready for your call")
+  review cannot cover; takes precedence over a priority label so it surfaces as ready to check)
 - `⏸ Deferred`
 - `❓ Needs triage` (issues and PRs with no resolvable placement)
 
