@@ -126,9 +126,11 @@ __Stop and record under Stuck__ — any of these, whatever the arguments say:
 - changing security posture, credentials, permissions, or repo settings
 - a product or design choice the issue leaves open, where two reasonable readings lead to different
   work
+- an architecture, security, or auth change, as `AGENTS.md` defines them under *Approval and
+  closing*: the operator answers before any code. Post the plan and questions, not a branch
 - anything irreversible, or that you are not sure is reversible
 
-A Stuck item is also put on the issue, so the board shows it: comment the question with your
+A Stuck item is also put on the issue, so the board shows it: clear `in-progress`, comment the question with your
 recommendation, stamped `work-alone <yyyy-MM-dd HH:mm>`, and set `needs-answer` (or `blocked` when
 an outside party must act). Then move to the next issue.
 
