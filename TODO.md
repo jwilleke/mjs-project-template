@@ -1,7 +1,7 @@
 ---
 title: TODO
 description: Priority bands for mjs-project-template.
-last_updated: "2026-10-23"
+last_updated: "2026-12-18"
 ---
 
 # TODO
@@ -28,17 +28,22 @@ last_updated: "2026-10-23"
 
 ## 🟣 Epics
 
-*None.*
+- [#120](https://github.com/jwilleke/mjs-project-template/issues/120) — [EPIC] Move to GitHub Projects workflow
 
 ## 🟠 P1
 
-*None.*
+- [#127](https://github.com/jwilleke/mjs-project-template/issues/127) — [FEATURE] Branch protection and PR template for peer verification
+- [#125](https://github.com/jwilleke/mjs-project-template/issues/125) — [FEATURE] /work-alone: skip every state label, label and move on when stuck
+- [#124](https://github.com/jwilleke/mjs-project-template/issues/124) — [FEATURE] Write docs/workflow.md and the AGENTS.md workflow section
+- [#123](https://github.com/jwilleke/mjs-project-template/issues/123) — [FEATURE] Create the Project: fields, built-in workflows, views
+- [#122](https://github.com/jwilleke/mjs-project-template/issues/122) — [FEATURE] GitHub Action: sync labels to Project Priority and Status fields
+- [#121](https://github.com/jwilleke/mjs-project-template/issues/121) — [FEATURE] Labels: rename to match Status columns, add in-progress, drop needs-triage
 
 ## 🟡 P2
 
-*None.*
+- [#126](https://github.com/jwilleke/mjs-project-template/issues/126) — [FEATURE] Retire /pstatus
 
-## 🔵 In review
+## 🔵 Needs verify
 
 *None.*
 
@@ -48,6 +53,6 @@ last_updated: "2026-10-23"
 
 ## ❓ Needs triage
 
-*None.*
+- [#114](https://github.com/jwilleke/mjs-project-template/issues/114) — kit-sync.yml template still pins actions/checkout@v4
 
 <!-- KIT:END -->
