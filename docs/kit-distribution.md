@@ -104,7 +104,7 @@ merely an upgrade. Local edits are printed line by line, in `--dry-run` too:
 ```text
 WARNING: AGENTS.md managed block was edited locally since kit v1.0.0-49-g7e03e8d.
          These lines are NOT in the new boilerplate and will be lost:
-           - Closing issues — Always remove the `in-review` label when closing …
+           - Closing issues — Always remove the state label when closing …
          Re-add anything you need BELOW the KIT:END marker, or raise it upstream.
 ```
 

@@ -34,7 +34,7 @@ export const BANDS = [
   '## 🟣 Epics',
   '## 🟠 P1',
   '## 🟡 P2',
-  '## 🔵 In review',
+  '## 🔵 Needs verify',
   '## ⏸ Deferred',
   '## ❓ Needs triage'
 ];
@@ -150,7 +150,7 @@ export function lintTodo(text) {
   const ordered = found.filter((b) => BANDS.includes(b));
   const expected = BANDS.filter((b) => ordered.includes(b));
   if (ordered.join('|') !== expected.join('|')) {
-    problems.push('TODO.md: bands are out of order — P0, Epics, P1, P2, In review, Deferred, Needs triage');
+    problems.push('TODO.md: bands are out of order — P0, Epics, P1, P2, Needs verify, Deferred, Needs triage');
   }
 
   return problems;
