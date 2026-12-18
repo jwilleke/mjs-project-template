@@ -359,17 +359,17 @@ try {
   // with the repo's own content below KIT:END, saying so, because that content
   // was never the kit's to delete.
   const todo = join(repo, 'TODO.md');
-  check('a fresh install creates no TODO.md', !existsSync(todo));
+  check('a fresh install creates no TODO.md', readOrNull(todo) === null);
 
   writeFileSync(todo, KIT_TODO);
   const todoDry = run(join(root, 'install-kit.sh'), ['--dry-run', repo]);
   check(
     '--dry-run reports the TODO.md retirement and leaves the file',
-    existsSync(todo) && /\[dry-run\] remove retired: TODO\.md/.test(todoDry.stdout),
+    readOrNull(todo) !== null && /\[dry-run\] remove retired: TODO\.md/.test(todoDry.stdout),
     todoDry.stdout
   );
   run(join(root, 'install-kit.sh'), [repo]);
-  check('a kit-generated TODO.md is deleted', !existsSync(todo));
+  check('a kit-generated TODO.md is deleted', readOrNull(todo) === null);
 
   writeFileSync(todo, `${KIT_TODO}\n## Our links\n\n- REPO-OWNS-THIS\n`);
   const ownTodo = run(join(root, 'install-kit.sh'), [repo]);
@@ -384,7 +384,7 @@ try {
   const handTodo = run(join(root, 'install-kit.sh'), [repo]);
   check(
     'a TODO.md the kit did not generate is kept, with a warning',
-    existsSync(todo) && /WARNING: keeping TODO\.md/.test(handTodo.stderr),
+    readOrNull(todo) !== null && /WARNING: keeping TODO\.md/.test(handTodo.stderr),
     handTodo.stderr
   );
 
