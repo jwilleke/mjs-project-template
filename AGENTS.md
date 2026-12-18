@@ -1,6 +1,6 @@
 ---
 project_state: "template"
-last_updated: "2026-10-16"
+last_updated: "2026-12-18"
 agent_priority_level: "medium"
 blockers: []
 requires_human_review: ["major architectural changes", "security policy modifications", "deployment to production"]
@@ -166,19 +166,11 @@ See `private/project_log.md` (gitignored, local only) for the required format, h
 
 ### Process Constraints
 
-- __Commit directly to master. This is the default.__ There is one maintainer and no reviewers, so
-  a self-opened, self-merged PR reviews nothing — it just splits the same explanation across a
-  commit message and a PR body. Put the reasoning in the commit message and push.
-- __Open a PR only when someone other than you will actually look at it before it lands.__ In
-  practice that is two cases:
-  - A downstream kit sync (`install-kit.sh --pr`) — it rewrites a repo you were not working in, so
-    it needs an announcement and one revert point.
-  - A change you specifically want reviewed before it fans out to every downstream repo.
-- Do not open a PR merely because a change touches a "risky" path, closes an issue, or feels
-  significant. CI runs on `push` to master as well as on `pull_request`, so a direct commit is
-  still tested.
-- Never write the same rationale twice. If a PR does exist, its body points at the commit message
-  rather than restating it.
+- __Changes land through a peer-reviewed PR.__ This repo is on
+  [project 5](https://github.com/users/jwilleke/projects/5), where guswillecke and cwillecke review
+  each other: the author opens the PR and comments how to verify, the other account approves and
+  merges. Never approve or merge your own PR. See [docs/workflow.md](docs/workflow.md#verification).
+- Where a PR exists, its body points at the commit message rather than restating it.
 - Update project_log.md after each session
 - Update this file's `last_updated` timestamp when making changes
 
@@ -314,16 +306,17 @@ state label means it is ready to work.
 - `blocked` — waiting on an outside party. Comment what is needed and from whom.
 - `deferred` — parked on purpose.
 
-When stuck, do not stop: set the state label, comment, and move to the next issue.
+When stuck, do not stop: set the state label, comment, and move to the next issue. Columns, who
+acts next, and views: [docs/workflow.md](docs/workflow.md).
 
 ### Approval and closing
 
-- Where a second agent account reviews the repo's work, work lands through a PR that the account
-  other than the author reviews. The reviewer approves and merges. Before review, the author comments how to verify: what changed, the commands run and their
+- Work lands through a PR that the account other than the author reviews; the reviewer approves and
+  merges. Before review, the author comments how to verify: what changed, the commands run and their
   output, and what to check.
-- Changes to architecture (anything that would change the repo's `ARCHITECTURE.md`), security, or
-  auth need the operator's answer before work starts: post the plan and questions, set
-  `needs-answer`, and move on.
+- Changes to architecture (anything that would change [ARCHITECTURE.md](ARCHITECTURE.md)), security,
+  or auth need the operator's answer before work starts: post the plan and questions, set
+  `needs-answer`, and move on. See [docs/workflow.md](docs/workflow.md#questions-before-code).
 - Always remove the state label when closing. A closed item that keeps one makes the label stop
   meaning what it says, and the queue it drives stops being trustworthy.
 
