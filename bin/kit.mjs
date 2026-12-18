@@ -45,7 +45,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ISSUE_MARKER = 'kit-check:drift';
 const KIT_REPO = 'jwilleke/mjs-project-template';
 
-// The kit's own /pstatus labels any issue with no placement label `needs-triage`,
+// The kit's own /pstatus bands any issue with no placement label as Needs triage,
 // so an unlabelled drift issue would arrive in every consumer already flagged as
 // awaiting a human decision. It is not: it is a known, recurring chore of a known
 // shape. `P2` is the kit's own grade for "real work, not urgent, nothing broken".
