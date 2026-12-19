@@ -707,7 +707,6 @@ JSON
     fi
   fi
   mv "$new" "$out"
-  rm -f "$tmp"
 }
 
 apply_group() {            # apply every kit-files.tsv row in group $1, in file order
