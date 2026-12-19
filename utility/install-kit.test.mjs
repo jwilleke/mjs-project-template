@@ -6,7 +6,7 @@
 
 import { afterAll, describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,5 +58,62 @@ describe('install-kit.sh Actions PR setting (#79)', () => {
     const out = nextSteps(null);
     expect(out).toContain('could not read it from here');
     expect(out).not.toContain('(checked)');
+  });
+}, 120_000);
+
+// Date-only kit sync PRs (mjs-ha #160, mj-infra-flux #329): write_manifest used to
+// stamp today's date into installed_at on every run, so a re-run on a later day
+// changed .agent-kit.json by that one line and kit-sync opened a no-op PR.
+describe('install-kit.sh keeps installed_at stable on a no-op re-run', () => {
+  const installer = join(root, 'install-kit.sh');
+  const git = (dir, ...args) =>
+    execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], {
+      encoding: 'utf8'
+    });
+  const install = (dir) =>
+    execFileSync(installer, [dir], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+
+  function installedRepo() {
+    const target = mkdtempSync(join(work, 'idem-'));
+    execFileSync('git', ['init', '-q', target]);
+    install(target);
+    git(target, 'add', '-A');
+    git(target, 'commit', '-qm', 'install');
+    const manifest = join(target, '.agent-kit.json');
+    writeFileSync(
+      manifest,
+      readFileSync(manifest, 'utf8').replace(/"installed_at": "[^"]*"/, '"installed_at": "2000-01-01"')
+    );
+    git(target, 'commit', '-qam', 'older date');
+    return target;
+  }
+
+  it('leaves .agent-kit.json untouched when nothing else changed', () => {
+    const target = installedRepo();
+    install(target);
+    expect(git(target, 'status', '--porcelain')).toBe('');
+    expect(readFileSync(join(target, '.agent-kit.json'), 'utf8')).toContain('"installed_at": "2000-01-01"');
+  });
+
+  it('leaves .agent-kit.json untouched when it only restores a drifted kit file', () => {
+    const target = installedRepo();
+    const drifted = join(target, '.github/workflows/secret-scan.yml');
+    writeFileSync(drifted, readFileSync(drifted, 'utf8') + '\n# local edit\n');
+    git(target, 'commit', '-qam', 'drift');
+    install(target);
+    expect(git(target, 'status', '--porcelain').trim()).toBe('M .github/workflows/secret-scan.yml');
+    expect(readFileSync(join(target, '.agent-kit.json'), 'utf8')).toContain('"installed_at": "2000-01-01"');
+  });
+
+  it('stamps today when the recorded kit version changes', () => {
+    const target = installedRepo();
+    const manifest = join(target, '.agent-kit.json');
+    writeFileSync(manifest, readFileSync(manifest, 'utf8').replace(/"installed": "[^"]*"/, '"installed": "v0.0.1"'));
+    git(target, 'commit', '-qam', 'old version');
+    install(target);
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+    expect(readFileSync(manifest, 'utf8')).toContain('"installed_at": "' + stamp + '"');
   });
 }, 120_000);
