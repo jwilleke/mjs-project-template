@@ -649,7 +649,8 @@ write_manifest() {         # .agent-kit.json — the machine-readable record of 
   # The tag, not `git describe`. `git describe` moves on every commit to the kit,
   # so every consumer is "behind" within minutes of any push, including a README
   # typo. Comparing tags makes drift mean a release actually happened.
-  local out="$TARGET/.agent-kit.json" tag files
+  local out="$TARGET/.agent-kit.json" tag files installed_at prev_at tmp new
+  installed_at="$(date +%Y-%m-%d)"
   tag="${KIT_VERSION%%-*}"
 
   act "manifest: .agent-kit.json (installed $tag, ref $KIT_VERSION)"
@@ -672,17 +673,43 @@ write_manifest() {         # .agent-kit.json — the machine-readable record of 
     \"$real\": { \"behavior\": \"$beh\", \"sha256\": \"$sha\" }"
   done <"$SRC/kit-files.tsv"
 
-  cat >"$out" <<JSON
+  # Both scratch files live outside the target, so an interrupted run can never
+  # leave a stray file for git add -A to sweep into a sync commit.
+  new="$(mktemp "${TMPDIR:-/tmp}/kitmanifest.XXXXXX")"
+  cat >"$new" <<JSON
 {
   "schema": 1,
   "source": "https://github.com/jwilleke/mjs-project-template",
   "installed": "$tag",
   "installed_ref": "$KIT_VERSION",
-  "installed_at": "$(date +%Y-%m-%d)",
+  "installed_at": "$installed_at",
   "files": {$files
   }
 }
 JSON
+
+  # installed_at records when the kit last actually changed this repo, not when
+  # the sync last ran. Stamping today's date on every run made a re-run on a
+  # later day differ from the committed manifest by that one line, and kit-sync
+  # opened a no-op "chore(kit): sync" PR for it (mjs-ha #160, mj-infra-flux #329).
+  # When the new manifest matches the existing one apart from installed_at, keep
+  # the existing file byte for byte, date included.
+  if [ -f "$out" ]; then
+    prev_at="$(sed -n 's/^  "installed_at": "\([^"]*\)",\{0,1\}$/\1/p' "$out" | head -1)"
+    if [ -n "$prev_at" ]; then
+      tmp="$(mktemp "${TMPDIR:-/tmp}/kitmanifest.XXXXXX")"
+      sed "s/^  \"installed_at\": \"[^\"]*\",\{0,1\}$/  \"installed_at\": \"$prev_at\",/" "$new" >"$tmp"
+      if cmp -s "$tmp" "$out"; then
+        rm -f "$tmp" "$new"
+        return 0
+      fi
+      rm -f "$tmp"
+    fi
+  fi
+  # mktemp creates the scratch file 0600; the manifest is an ordinary tracked
+  # file and must land with the usual 0644 that writing it directly gave it.
+  chmod 644 "$new"
+  mv "$new" "$out"
 }
 
 apply_group() {            # apply every kit-files.tsv row in group $1, in file order
