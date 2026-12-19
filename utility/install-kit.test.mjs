@@ -6,7 +6,7 @@
 
 import { afterAll, describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -117,3 +117,14 @@ describe('install-kit.sh keeps installed_at stable on a no-op re-run', () => {
     expect(readFileSync(manifest, 'utf8')).toContain('"installed_at": "' + stamp + '"');
   });
 }, 120_000);
+
+// cwillecke's review of #145: the scratch file from mktemp is 0600, and a fresh
+// install must still succeed and leave a normally readable manifest.
+describe('install-kit.sh fresh install writes a readable manifest', () => {
+  it('exits 0 and leaves .agent-kit.json mode 0644', () => {
+    const target = mkdtempSync(join(work, 'fresh-'));
+    execFileSync('git', ['init', '-q', target]);
+    execFileSync(join(root, 'install-kit.sh'), [target], { stdio: ['ignore', 'pipe', 'pipe'] });
+    expect(statSync(join(target, '.agent-kit.json')).mode & 0o777).toBe(0o644);
+  });
+});

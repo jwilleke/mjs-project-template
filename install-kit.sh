@@ -706,6 +706,9 @@ JSON
       rm -f "$tmp"
     fi
   fi
+  # mktemp creates the scratch file 0600; the manifest is an ordinary tracked
+  # file and must land with the usual 0644 that writing it directly gave it.
+  chmod 644 "$new"
   mv "$new" "$out"
 }
 
