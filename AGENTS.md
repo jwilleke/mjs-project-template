@@ -276,18 +276,32 @@ work lives in its children.
     -F "sub_issue_id=$child_id"
   ```
 
-- __The epic is blocked by its sub-issues.__ Do not close an epic while any child is open, and do not
-  start work directly on an epic that has open children — the child is where it belongs.
-- __Order siblings with `blocked by #N`__ where one genuinely cannot start until another closes. Note
-  this is a text convention, not a GitHub relationship: it renders as a mention and enforces nothing,
-  so it records intent for a reader rather than gating anything.
+- __The epic is blocked by its sub-issues.__ Record this as a native `blocked_by` dependency on the
+  epic for each required child. Do not close an epic while any child is open, and do not start work
+  directly on an epic that has open children — the child is where it belongs.
+- __Order siblings with a native `blocked_by` dependency__ where one genuinely cannot start until
+  another closes. Never rely on a `Blocked by #N` line in the body alone: boards and agents query the
+  native graph and miss prose mentions.
+- __Dependencies use the API too:__
+
+  ```bash
+  # issue N is blocked by the issue whose numeric id is BLOCKER_ID
+  blocker_id=$(gh api "/repos/{owner}/{repo}/issues/<blocker-number>" --jq .id)
+  gh api --method POST "/repos/{owner}/{repo}/issues/<n>/dependencies/blocked_by" \
+    -F "issue_id=$blocker_id"
+  # list what blocks N; skip N while any blocker is still open
+  gh api "/repos/{owner}/{repo}/issues/<n>/dependencies/blocked_by"
+  ```
+
+- __If a native link cannot be created, report the issue setup as incomplete__; do not fall back to
+  body text.
 - __Verify before closing an epic:__ `gh api "/repos/{owner}/{repo}/issues/<n>/sub_issues"` returns
   the children and their state. An empty array on an epic means the decomposition was never recorded.
 
 ### Linking
 
 - `closes #N` / `fixes #N` — this issue or PR resolves another.
-- `blocked by #N` — cannot start until N closes (convention; see above).
+- native `blocked_by` — cannot start until N closes (see above).
 - `relates to #N` — context link, no hard dependency.
 - Never use a bare `#N` alone. Always pair it with the full URL:
   `[#333](https://github.com/owner/repo/issues/333)`. This applies in commit messages, PR
