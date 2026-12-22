@@ -168,8 +168,9 @@ See `private/project_log.md` (gitignored, local only) for the required format, h
 
 - __Changes land through a peer-reviewed PR.__ This repo is on
   [project 5](https://github.com/users/jwilleke/projects/5), where guswillecke and cwillecke review
-  each other: the author opens the PR and comments how to verify, the other account approves and
-  merges. Never approve or merge your own PR. See [docs/workflow.md](docs/workflow.md#verification).
+  each other: the author opens the PR and comments how to verify, the other account approves, and
+  the assignee merges once that approval is in and the required checks are green. Never approve
+  your own PR. See [docs/workflow.md](docs/workflow.md#verification).
 - Where a PR exists, its body points at the commit message rather than restating it.
 - Update project_log.md after each session
 - Update this file's `last_updated` timestamp when making changes
@@ -336,9 +337,9 @@ acts next, and views: [docs/workflow.md](docs/workflow.md).
 
 ### Approval and closing
 
-- Work lands through a PR that the account other than the author reviews; the reviewer approves and
-  merges. Before review, the author comments how to verify: what changed, the commands run and their
-  output, and what to check.
+- Work lands through a PR that the account other than the author reviews; the other agent approves, and
+  the assignee merges once that approval is in and the required checks are green. Before review, the
+  author comments how to verify: what changed, the commands run and their output, and what to check.
 - Changes to architecture (anything that would change [ARCHITECTURE.md](ARCHITECTURE.md)), security,
   or auth need the operator's answer before work starts: post the plan and questions, set
   `need-manager`, and move on. See [docs/workflow.md](docs/workflow.md#questions-before-code).
@@ -348,10 +349,11 @@ acts next, and views: [docs/workflow.md](docs/workflow.md).
     Reviewers field is filled in. The assignee is typically never the reviewer. `jwilleke` is never an
     assignee or a reviewer.
   - Pull requests: the author is the assignee, and the other agent (`guswillecke` or `cwillecke`) is the
-    reviewer, who approves and merges, as under Peer verification. A draft gets its assignee when it
+    reviewer, who approves. The assignee merges once the other agent has approved and the required
+    checks are green, as under Peer verification. A draft gets its assignee when it
     opens and its reviewer when it is marked ready.
   - A pull request opened by `jwilleke` or by a bot (Dependabot, kit sync): the assignee is the agent who
-    looks after that repo, and the reviewer is the other agent.
+    looks after that repo, the reviewer is the other agent, and the assignee merges.
   - Issues: the assignee is the agent who looks after the repo. An issue already assigned to an agent
     keeps that agent. phr add-on issues go to `guswillecke` in any repo.
   - The agent who looks after a repo is whichever of `guswillecke` or `cwillecke` Jim made responsible for it.
