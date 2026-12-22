@@ -31,6 +31,7 @@ LABELS=(
   "needs-verify|0075ca|Done; needs a check a PR review cannot cover, such as a live run"
   "blocked|000000|Blocked on an external dependency or decision"
   "deferred|cccccc|Consciously postponed"
+  "need-manager|d876e3|Only the manager (Jim) can do the next step"
   # --- Type (additive) ---
   "security|DC2626|Security: vulnerability alert or security feature work"
   "epic|3e4b9e|Container for work tracked in its own issues"

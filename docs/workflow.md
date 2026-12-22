@@ -107,6 +107,24 @@ questions on the issue, sets `needs-answer`, and moves on; it resumes after the 
 
 Everything else, agents decide and a peer checks.
 
+## Assignees and reviewers
+
+Decided by Jim on 2026-12-22. These rules apply in the repos we work with: the repos configured in
+gh-radar.
+
+- Every open issue and pull request has an assignee. When a pull request needs an approval, its
+  Reviewers field is filled in. The assignee is typically never the reviewer. `jwilleke` is never an
+  assignee or a reviewer.
+- Pull requests: the author is the assignee, and the other agent (`guswillecke` or `cwillecke`) is the
+  reviewer, who approves and merges, as under Peer verification. A draft gets its assignee when it
+  opens and its reviewer when it is marked ready.
+- A pull request opened by `jwilleke` or by a bot (Dependabot, kit sync): the assignee is the agent who
+  looks after that repo, and the reviewer is the other agent.
+- Issues: the assignee is the agent who looks after the repo. An issue already assigned to an agent
+  keeps that agent. phr add-on issues go to `guswillecke` in any repo.
+- When only the manager (Jim) can do the next step, the responsible agent stays the assignee and the
+  item gets the label `need-manager`. Comment what Jim needs to do.
+
 ## Verification
 
 In the repos on either board, a second agent account checks every change before it lands.
