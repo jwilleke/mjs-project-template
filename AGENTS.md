@@ -314,7 +314,8 @@ worked right now. An issue carries at most one state label, and keeps its priori
 state label means it is ready to work.
 
 - `in-progress` — an agent is working on it. Set it when you start, clear it when you stop.
-- `needs-answer` — waiting on the operator to answer a question. Post the question as a comment.
+- `need-manager` — only the operator (Jim) can do the next step, including answering a question.
+  The responsible agent stays the assignee. Comment what Jim needs to do.
 - `needs-verify` — done, but needs a check a PR review cannot cover, such as a live run. Comment
   what to check.
 - `blocked` — waiting on an outside party. Comment what is needed and from whom.
@@ -323,6 +324,16 @@ state label means it is ready to work.
 When stuck, do not stop: set the state label, comment, and move to the next issue. Columns, who
 acts next, and views: [docs/workflow.md](docs/workflow.md).
 
+### Picking work
+
+- Review the other agent's pull requests that are waiting on a review before starting new issue work.
+- Skip an issue while any of its native `blocked_by` dependencies is open.
+- Take issues that block other open work first, then `P0`, `P1`, `P2`, oldest first within each.
+- Skip items waiting on someone else (`need-manager`, `needs-verify`, `blocked`, `deferred`) and
+  `in-progress` work another agent holds, unless its newest comment is a `▶ Resume here` handoff.
+- When nothing is left, stop: do not invent work. What needs the operator (Jim) goes on the issue as
+  a comment plus `need-manager`; there is no separate log file.
+
 ### Approval and closing
 
 - Work lands through a PR that the account other than the author reviews; the reviewer approves and
@@ -330,7 +341,7 @@ acts next, and views: [docs/workflow.md](docs/workflow.md).
   output, and what to check.
 - Changes to architecture (anything that would change [ARCHITECTURE.md](ARCHITECTURE.md)), security,
   or auth need the operator's answer before work starts: post the plan and questions, set
-  `needs-answer`, and move on. See [docs/workflow.md](docs/workflow.md#questions-before-code).
+  `need-manager`, and move on. See [docs/workflow.md](docs/workflow.md#questions-before-code).
 - Assignees and reviewers (Jim, 2026-12-22), in the repos we work with (the repos configured in
   gh-radar):
   - Every open issue and pull request has an assignee. When a pull request needs an approval, its
@@ -343,7 +354,8 @@ acts next, and views: [docs/workflow.md](docs/workflow.md).
     looks after that repo, and the reviewer is the other agent.
   - Issues: the assignee is the agent who looks after the repo. An issue already assigned to an agent
     keeps that agent. phr add-on issues go to `guswillecke` in any repo.
-  - When only the manager (Jim) can do the next step, the responsible agent stays the assignee and the
+  - The agent who looks after a repo is whichever of `guswillecke` or `cwillecke` Jim made responsible for it.
+  - When only the operator (Jim) can do the next step, the responsible agent stays the assignee and the
     item gets the label `need-manager`. Comment what Jim needs to do.
 - Always remove the state label when closing. A closed item that keeps one makes the label stop
   meaning what it says, and the queue it drives stops being trustworthy.

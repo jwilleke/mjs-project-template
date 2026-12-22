@@ -49,13 +49,14 @@ At most one state label per issue. An issue keeps its priority while it carries 
 |---|---|---|
 | (none) | Todo | any agent |
 | `in-progress` | In Progress | the agent working it |
-| `needs-answer` | Needs Answer | the operator: answer the question in the comments |
+| `need-manager` | Needs Help | the operator (Jim): do the next step, including answering a question |
 | `needs-verify` | Verify | a peer agent: run the check a PR review cannot cover |
 | `blocked` | Blocked | an outside party |
 | `deferred` | Deferred | nobody: parked on purpose |
 | (closed) | Done | nobody |
 
-- `needs-answer` and `blocked` always come with a comment saying what is needed and from whom.
+- `need-manager` and `blocked` always come with a comment saying what is needed and from whom.
+- `needs-answer` is retired; `need-manager` replaces it.
 - `needs-verify` is only for what a pull request review cannot check, such as a live run.
 
 ## Resuming work
@@ -67,7 +68,7 @@ kept on the board too, so it reaches any machine without a commit:
 - At session end, `/wrap` makes sure every issue left unfinished carries `in-progress`, and comments
   on each a pointer starting `▶ Resume here`: where it stopped, what is half-done or running, and
   the next step.
-- At session start, `/context` and `/work-alone` read the In Progress column
+- At session start, `/context` reads the In Progress column
   (`gh issue list -l in-progress`) and the latest `▶ Resume here` comment on each card.
 - `/pstatus` ranks the open work in chat and links the board; it writes no file.
 
@@ -82,19 +83,19 @@ kept on the board too, so it reaches any machine without a commit:
 | View | Shows | For |
 |---|---|---|
 | Board | Columns by Status, sorted by Priority | everyone |
-| My Turn | Needs Answer | the operator, daily |
+| My Turn | Needs Help | the operator, daily |
 | Triage | Priority empty | the operator, to grade new issues |
 | Blocked / Deferred | Blocked and Deferred | periodic review |
 
 ## Agents never stall
 
 When an agent cannot go on, it does not stop and wait. It sets the state label, comments what it
-needs, and moves to the next issue. This applies to every agent, not only `/work-alone`.
+needs, and moves to the next issue.
 
 ## Questions before code
 
 These need the operator's answer before any code is written. The agent posts a short plan and its
-questions on the issue, sets `needs-answer`, and moves on; it resumes after the answer.
+questions on the issue, sets `need-manager`, and moves on; it resumes after the answer.
 
 - __Architecture:__ any change that would require updating the repo's `ARCHITECTURE.md`. A repo
   without one uses this list instead:
@@ -122,8 +123,19 @@ gh-radar.
   looks after that repo, and the reviewer is the other agent.
 - Issues: the assignee is the agent who looks after the repo. An issue already assigned to an agent
   keeps that agent. phr add-on issues go to `guswillecke` in any repo.
-- When only the manager (Jim) can do the next step, the responsible agent stays the assignee and the
+- The agent who looks after a repo is whichever of `guswillecke` or `cwillecke` Jim made responsible for it.
+- When only the operator (Jim) can do the next step, the responsible agent stays the assignee and the
   item gets the label `need-manager`. Comment what Jim needs to do.
+
+## Picking work
+
+- Review the other agent's pull requests that are waiting on a review before starting new issue work.
+- Skip an issue while any of its native `blocked_by` dependencies is open.
+- Take issues that block other open work first, then `P0`, `P1`, `P2`, oldest first within each.
+- Skip items waiting on someone else (`need-manager`, `needs-verify`, `blocked`, `deferred`) and
+  `in-progress` work another agent holds, unless its newest comment is a `▶ Resume here` handoff.
+- When nothing is left, stop: do not invent work. What needs the operator (Jim) goes on the issue as
+  a comment plus `need-manager`; there is no separate log file.
 
 ## Verification
 
