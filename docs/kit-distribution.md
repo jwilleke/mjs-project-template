@@ -54,7 +54,7 @@ file's contents, is what decides whether a local edit survives.
 
 | Behaviour | What happens to local changes | Paths |
 | --- | --- | --- |
-| `overwrite` | __Destroyed.__ Copied wholesale from the kit every run. | `.claude/commands/pstatus.md`, `session-commit.md`, `context.md`, `wrap.md`, `work-alone.md`, `utility/sync-labels.sh`, `.markdownlint-cli2.jsonc`, `.github/workflows/secret-scan.yml` |
+| `overwrite` | __Destroyed.__ Copied wholesale from the kit every run. | `.claude/commands/pstatus.md`, `session-commit.md`, `context.md`, `wrap.md`, `utility/sync-labels.sh`, `.markdownlint-cli2.jsonc`, `.github/workflows/secret-scan.yml` |
 | `overwrite-template` | __Destroyed.__ Copied from `templates/<template>` every run. | `.github/workflows/kit-sync.yml` |
 | `overwrite-or-suffix` | __Preserved.__ If the repo already owns that filename with its own content, the kit installs its copy as `<name>-kit.<ext>` and leaves yours alone. Once suffixed, always suffixed. | `.claude/commands/semver.md` |
 | `managed-block` | __Destroyed inside the markers__, preserved outside them | `AGENTS.md` between `KIT:START` and `KIT:END` |
@@ -63,7 +63,7 @@ file's contents, is what decides whether a local edit survives.
 | `unignore` | Removes a blanket `.claude/` or `CLAUDE.md` ignore so kit files get tracked; `.claude/settings.local.json` stays ignored | `.gitignore` |
 | `migrate` | One-time move, runs before create-if-absent | `docs/project_log.md` → `private/project_log.md` |
 | `supersede` | Deletes the file it replaces | `.markdownlint.json` → `.markdownlint.jsonc` → `.markdownlint-cli2.jsonc` |
-| `retire` | Deletes files the kit no longer ships | `.claude/commands/check-todos.md`, `.claude/commands/status.md`, `TODO.md` (kept, with a warning, when the repo wrote its own content below `<!-- KIT:END -->`) |
+| `retire` | Deletes files the kit no longer ships | `.claude/commands/check-todos.md`, `.claude/commands/status.md`, `.claude/commands/work-alone.md`, `TODO.md` (kept, with a warning, when the repo wrote its own content below `<!-- KIT:END -->`) |
 
 The last four are not per-file lists, so they stay in `install-kit.sh`; the rest come from the
 manifest.

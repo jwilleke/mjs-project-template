@@ -431,7 +431,7 @@ retire_deprecated() {      # remove files the kit no longer ships
   local rel old
   # kit-check.yml goes only once kit-sync.yml is in place, so a repo is never
   # left with neither — a repo with no workflow is one that reports nothing.
-  local retire_list=".claude/commands/check-todos.md .claude/commands/status.md"
+  local retire_list=".claude/commands/check-todos.md .claude/commands/status.md .claude/commands/work-alone.md"
   [ -f "$TARGET/.github/workflows/kit-sync.yml" ] && retire_list="$retire_list .github/workflows/kit-check.yml"
 
   # .markdownlint.jsonc is superseded by .markdownlint-cli2.jsonc — but only
@@ -459,6 +459,7 @@ retire_deprecated() {      # remove files the kit no longer ships
     case "$rel" in
       .github/workflows/kit-check.yml) act "remove retired: $rel (superseded by kit-sync.yml)" ;;
       .markdownlint.jsonc)             act "remove retired: $rel (superseded by .markdownlint-cli2.jsonc)" ;;
+      .claude/commands/work-alone.md) act "remove retired: $rel (replaced by the Picking work rule in AGENTS.md)" ;;
       *)                               act "remove retired: $rel (use /pstatus instead)" ;;
     esac
     if [ "$DRY" -eq 0 ]; then
