@@ -19,7 +19,7 @@ function atLeast(version, minimum) {
 
 describe('package-lock.json semver', () => {
   const entries = Object.entries(lockfile.packages).filter(([path]) =>
-    /(^|\/)node_modules\/semver$/.test(path)
+    /(?:^|\/)node_modules\/semver$/.test(path)
   );
 
   it('has at least one semver entry, so the check cannot pass on nothing', () => {
