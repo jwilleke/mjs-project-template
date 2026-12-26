@@ -33,12 +33,12 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # build.mjs stamps the kit version from `git describe`, which needs history.
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           # Trusted publishing needs Node >= 22.14 and npm >= 11.5.1.
           node-version: 22

@@ -39,13 +39,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out this repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # The kit is checked out beside this repo rather than installed: Actions
       # runners already ship Node, so no dependency is added to a repo that may
       # not be a Node project at all.
       - name: Check out the kit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: jwilleke/mjs-project-template
           path: .kit-check
