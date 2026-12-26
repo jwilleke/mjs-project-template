@@ -299,9 +299,17 @@ work lives in its children.
 - __Verify before closing an epic:__ `gh api "/repos/{owner}/{repo}/issues/<n>/sub_issues"` returns
   the children and their state. An empty array on an epic means the decomposition was never recorded.
 
+### Priority on creation
+
+Every issue is created with exactly one priority label (`P0`, `P1` or `P2`). Never open an issue
+without one. Check the repo's labels case-insensitively and use its exact spelling (`P1` or `p1`).
+
 ### Linking
 
-- `closes #N` / `fixes #N` — this issue or PR resolves another.
+- `closes #N` / `fixes #N` — this issue or PR resolves another. A pull request uses this closing
+  link, which GitHub records natively; `Refs #N` is only a mention.
+- A pull request that does part of a larger issue or epic gets its own issue for that part, attached
+  as a native sub-issue of the larger issue, and closes that sub-issue (`Closes #N`).
 - native `blocked_by` — cannot start until N closes (see above).
 - `relates to #N` — context link, no hard dependency.
 - Never use a bare `#N` alone. Always pair it with the full URL:

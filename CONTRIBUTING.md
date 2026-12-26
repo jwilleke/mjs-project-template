@@ -117,7 +117,7 @@ well as on `pull_request`.
 
 ## GitHub Issues
 
-One concern per issue. If work has phases or steps, create one issue per phase and express the dependency with GitHub relationships:
+One concern per issue. Create every issue with exactly one priority label (`P0`, `P1` or `P2`, in the repo's own spelling). If work has phases or steps, create one issue per phase and express the dependency with GitHub relationships:
 
 - `closes #N` / `fixes #N` — this issue resolves another
 - native `blocked_by` — cannot start until N is closed
@@ -132,6 +132,11 @@ hierarchy, and __Blocked by / Blocking__ for dependencies. Do not only write `Bl
 `Depends on #N` in the issue body: boards and agents read the native links and miss body-only
 mentions. Attach every child of an epic as a real sub-issue, and make the epic blocked by each of
 its required sub-issues.
+
+Pull requests use native links too: a pull request closes its issue with `Closes #N` in its body,
+which GitHub records as the closing link. A pull request that does part of a larger issue or epic
+gets its own issue for that part, attached as a native sub-issue of the larger issue, and closes that
+sub-issue rather than only mentioning the parent with `Refs #N`.
 
 ## Questions?
 

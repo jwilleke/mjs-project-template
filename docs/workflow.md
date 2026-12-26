@@ -39,7 +39,7 @@ requests__ field.
 | `P0` | Broken. Stop and fix it now. |
 | `P1` | Delivers value. Next. |
 | `P2` | Nice to have. When idle. |
-| (none) | Not yet decided. Shows in the Triage view. |
+| (none) | Missing. Every issue is created with a priority; an issue without one is a defect to fix. |
 
 ## State: why it is not being worked right now
 
@@ -84,7 +84,7 @@ kept on the board too, so it reaches any machine without a commit:
 |---|---|---|
 | Board | Columns by Status, sorted by Priority | everyone |
 | My Turn | Needs Help | the operator, daily |
-| Triage | Priority empty | the operator, to grade new issues |
+| Triage | Priority empty | whoever finds it: give the issue its priority |
 | Blocked / Deferred | Blocked and Deferred | periodic review |
 
 ## Agents never stall
