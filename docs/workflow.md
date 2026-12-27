@@ -116,9 +116,10 @@ gh-radar.
 - Every open issue and pull request has an assignee. When a pull request needs an approval, its
   Reviewers field is filled in. The assignee is typically never the reviewer. `jwilleke` is never an
   assignee or a reviewer.
-- Pull requests: the author is the assignee, and the other agent (`guswillecke` or `cwillecke`) is the
-  reviewer, who approves. The assignee merges once the other agent has approved and the required
-  checks are green, as under Peer verification. A draft gets its assignee when it
+- Pull requests: the author is normally the assignee, and the other agent (`guswillecke` or `cwillecke`)
+  is requested as reviewer. The assignee merges once the reviewer has approved and the required
+  checks are green, as under Peer verification. The reviewer approves only and does not merge; this
+  replaces the older 2026-12-18 rule that the reviewer approves and merges. A draft gets its assignee when it
   opens and its reviewer when it is marked ready.
 - A pull request opened by `jwilleke` or by a bot (Dependabot, kit sync): the assignee is the agent who
   looks after that repo, the reviewer is the other agent, and the assignee merges.
@@ -147,7 +148,8 @@ guswillecke and cwillecke review each other; the operator decides which model ea
    and their output, and what to check.
 2. The other account reviews. Duplicating code or docs that already exist is a reason to reject.
 3. The other account approves, and the assignee merges once that approval is in and the required
-   checks are green. An agent never approves its own pull request.
+   checks are green. The reviewer approves only and does not merge. An agent never approves its own
+   pull request.
 4. If something can only be checked live, the issue gets `needs-verify` with what to check.
 
 Dependabot pull requests need the same one approval. A peer agent approves a patch or minor update
