@@ -258,18 +258,93 @@ template rather than in this repo — the next sync would overwrite a local fix.
 
 # --- behaviors --------------------------------------------------------------
 
+# Dependabot can move a consumer workflow to a newer action before the kit does.
+# Print the kit's workflow, keeping any higher major version of the same action
+# that the target already uses (#169).
+keep_newer_actions() {     # keep_newer_actions SOURCE EXISTING
+  KIT_EXISTING="$2" awk '
+    BEGIN {
+      existing = ENVIRON["KIT_EXISTING"]
+      while ((status = (getline line < existing)) > 0) {
+        if (parse(line)) {
+          if (!(action in highest) || major > highest[action]) {
+            highest[action] = major
+            kept[action] = ref
+          }
+        }
+      }
+      close(existing)
+      if (status < 0) failed = 1
+    }
+    function parse(s,    rest, token, at, parts, n, i) {
+      if (!match(s, /^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]*/)) return 0
+      start = RLENGTH + 1
+      rest = substr(s, start)
+      if (substr(rest, 1, 1) == "\"" || substr(rest, 1, 1) == sprintf("%c", 39)) {
+        rest = substr(rest, 2)
+        start++
+      }
+      token = rest
+      if (match(rest, /[^A-Za-z0-9_.\/@-]/)) token = substr(rest, 1, RSTART - 1)
+      at = index(token, "@")
+      if (!at) return 0
+      action = substr(token, 1, at - 1)
+      ref = substr(token, at + 1)
+      if (action !~ /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.\/-]+$/) return 0
+      if (substr(ref, 1, 1) != "v") return 0
+      n = split(substr(ref, 2), parts, ".")
+      if (n < 1 || n > 3) return 0
+      for (i = 1; i <= n; i++) if (parts[i] !~ /^[0-9]+$/) return 0
+      major = parts[1] + 0
+      return 1
+    }
+    {
+      if (parse($0) && (action in highest) && highest[action] > major) {
+        print substr($0, 1, start - 1) action "@" kept[action] substr($0, start + length(action) + 1 + length(ref))
+        next
+      }
+      print
+    }
+    END { if (failed) exit 1 }
+  ' "$1"
+}
+
+# Set the caller's local s and tmp to an adjusted workflow when needed.
+prepare_action_workflow() {  # prepare_action_workflow REL DEST
+  case "$1" in
+    .github/workflows/*.yml|.github/workflows/*.yaml)
+      if [ -f "$2" ]; then
+        tmp="$(mktemp "${TMPDIR:-/tmp}/kitactions.XXXXXX")" || return 1
+        if ! keep_newer_actions "$s" "$2" >"$tmp"; then
+          rm -f "$tmp"
+          tmp=""
+          return 1
+        fi
+        s="$tmp"
+      fi
+      ;;
+  esac
+}
+
 overwrite() {              # overwrite DEST (default: REL) from the kit's REL
-  local rel="$1" dest="${2:-$1}" s="$SRC/$1" d="$TARGET/${2:-$1}"
+  local rel="$1" dest="${2:-$1}" s="$SRC/$1" d="$TARGET/${2:-$1}" tmp="" rc=0
   [ -f "$s" ] || { act "skip (missing in kit): $rel"; return; }
-  if [ -f "$d" ] && cmp -s "$s" "$d"; then act "unchanged: $dest"; return; fi
-  # Only meaningful when source and destination share a path — a suffixed copy
-  # has no history at that path to compare against.
-  [ "$dest" = "$rel" ] && warn_local_file_edits "$rel"
-  act "overwrite: $dest"
-  if [ "$DRY" -eq 0 ]; then
-    mkdir -p "$(dirname "$d")"; cp "$s" "$d"
-    case "$dest" in *.sh) chmod +x "$d" ;; esac
+  prepare_action_workflow "$dest" "$d" || return 1
+  if [ -f "$d" ] && cmp -s "$s" "$d"; then
+    act "unchanged: $dest"
+  else
+    # Only meaningful when source and destination share a path — a suffixed copy
+    # has no history at that path to compare against.
+    [ "$dest" = "$rel" ] && warn_local_file_edits "$rel" "$s"
+    act "overwrite: $dest"
+    if [ "$DRY" -eq 0 ]; then
+      mkdir -p "$(dirname "$d")" || rc=1
+      if [ "$rc" -eq 0 ]; then cp "$s" "$d" || rc=1; fi
+      if [ "$rc" -eq 0 ]; then case "$dest" in *.sh) chmod +x "$d" ;; esac; fi
+    fi
   fi
+  [ -z "$tmp" ] || rm -f "$tmp"
+  return "$rc"
 }
 
 suffixed_path() {          # .claude/commands/semver.md -> .claude/commands/semver-kit.md
@@ -319,11 +394,20 @@ overwrite_template() {     # overwrite REL from templates/TMPL every run
   # so #61 — a job going red on every push — would have stayed broken downstream
   # forever. A repo that does not want the workflow deletes the file; the kit
   # recreates it, which is the same trade every other overwrite file makes.
-  local rel="$1" s="$SRC/templates/$2" d="$TARGET/$1"
+  local rel="$1" s="$SRC/templates/$2" d="$TARGET/$1" tmp="" rc=0
   [ -f "$s" ] || { act "skip (missing in kit): $rel"; return; }
-  if [ -f "$d" ] && cmp -s "$s" "$d"; then act "unchanged: $rel"; return; fi
-  act "overwrite: $rel"
-  if [ "$DRY" -eq 0 ]; then mkdir -p "$(dirname "$d")"; cp "$s" "$d"; fi
+  prepare_action_workflow "$rel" "$d" || return 1
+  if [ -f "$d" ] && cmp -s "$s" "$d"; then
+    act "unchanged: $rel"
+  else
+    act "overwrite: $rel"
+    if [ "$DRY" -eq 0 ]; then
+      mkdir -p "$(dirname "$d")" || rc=1
+      if [ "$rc" -eq 0 ]; then cp "$s" "$d" || rc=1; fi
+    fi
+  fi
+  [ -z "$tmp" ] || rm -f "$tmp"
+  return "$rc"
 }
 
 create_if_absent() {       # create REL from templates/TMPL only if absent
@@ -834,7 +918,7 @@ kit_ref_of() {             # a git ref for a stamped version: v1.0.0-57-gc4b69c8
 }
 
 warn_local_file_edits() {  # say what overwriting an `overwrite` file is about to destroy
-  local rel="$1" s="$SRC/$1" d="$TARGET/$1"
+  local rel="$1" s="${2:-$SRC/$1}" d="$TARGET/$1"
   local stamped ref prev lost
   [ -f "$d" ] || return 0
 
