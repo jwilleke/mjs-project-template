@@ -1,0 +1,8 @@
+# Keep GitHub Actions up to date (e.g. Node runtime bumps) via weekly PRs.
+# Seeded once by the kit; this repository owns the file and may add other ecosystems.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

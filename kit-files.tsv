@@ -60,6 +60,9 @@ create-if-absent-stamped	private/project_log.md	project_log.md.tmpl	docs
 seed	.vscode/extensions.json	-	vscode
 
 seed	.github/workflows/markdown-lint.yml	-	workflows
+# Weekly GitHub Actions updates (#158). Seeded so a repo keeps its own Dependabot
+# config. Outside .github/workflows/, so the self-sync can deliver it.
+seed	.github/dependabot.yml	-	workflows
 
 # The secret gate (#96). The workflow is overwritten so the pinned gitleaks
 # version and checksum stay identical kit-wide; .gitleaks.toml is seeded because

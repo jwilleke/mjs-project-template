@@ -347,6 +347,11 @@ seed() {                   # copy REL from kit only if absent (source at the sam
   local rel="$1" s="$SRC/$1" d="$TARGET/$1"
   [ -f "$s" ] || { act "skip (missing in kit): $rel"; return; }
   if [ -e "$d" ]; then act "keep existing: $rel"; return; fi
+  # GitHub accepts either extension for the Dependabot config; do not add a second one.
+  if [ "$rel" = ".github/dependabot.yml" ] && [ -e "$TARGET/.github/dependabot.yaml" ]; then
+    act "keep existing: .github/dependabot.yaml"
+    return
+  fi
   act "create: $rel"
   if [ "$DRY" -eq 0 ]; then mkdir -p "$(dirname "$d")"; cp "$s" "$d"; fi
 }
