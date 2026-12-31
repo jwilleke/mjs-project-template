@@ -6,10 +6,12 @@
 
 import { afterAll, describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { chmodSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { parseManifest } from '../bin/kit.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const work = mkdtempSync(join(tmpdir(), 'install-kit-test-'));
@@ -128,3 +130,70 @@ describe('install-kit.sh fresh install writes a readable manifest', () => {
     expect(statSync(join(target, '.agent-kit.json')).mode & 0o777).toBe(0o644);
   });
 });
+
+describe('install-kit.sh seeds the Dependabot config (#158)', () => {
+  const installer = join(root, 'install-kit.sh');
+  const file = '.github/dependabot.yml';
+  const run = (target, ...args) =>
+    execFileSync(installer, [...args, target], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+  const newRepo = () => {
+    const target = mkdtempSync(join(work, 'dependabot-'));
+    execFileSync('git', ['init', '-q', target]);
+    return target;
+  };
+
+  it('declares one weekly github-actions update and a seed row', () => {
+    expect(
+      parseManifest(readFileSync(join(root, 'kit-files.tsv'), 'utf8')).filter(
+        (row) => row.path === file
+      )
+    ).toEqual([{ behavior: 'seed', path: file, template: null, group: 'workflows' }]);
+
+    const content = readFileSync(join(root, file), 'utf8')
+      .split('\n')
+      .filter((line) => line && !line.startsWith('#'))
+      .join('\n');
+    expect(content).toBe(
+      [
+        'version: 2',
+        'updates:',
+        '  - package-ecosystem: github-actions',
+        '    directory: "/"',
+        '    schedule:',
+        '      interval: weekly'
+      ].join('\n')
+    );
+  });
+
+  it('installs the file when absent and keeps local edits on reinstall', () => {
+    const target = newRepo();
+    run(target, '--dry-run');
+    expect(existsSync(join(target, file))).toBe(false);
+
+    run(target);
+    expect(readFileSync(join(target, file), 'utf8')).toBe(readFileSync(join(root, file), 'utf8'));
+
+    const edited = 'version: 2\nupdates:\n  - package-ecosystem: npm\n    directory: "/"\n';
+    writeFileSync(join(target, file), edited);
+    run(target);
+    expect(readFileSync(join(target, file), 'utf8')).toBe(edited);
+  });
+
+  it.each(['.github/dependabot.yml', '.github/dependabot.yaml'])(
+    'preserves an existing consumer config at %s',
+    (existing) => {
+      const target = newRepo();
+      const own = '# consumer-owned\nversion: 2\nupdates:\n  - package-ecosystem: docker\n';
+      mkdirSync(join(target, '.github'));
+      writeFileSync(join(target, existing), own);
+      run(target);
+      expect(readFileSync(join(target, existing), 'utf8')).toBe(own);
+      expect(
+        readdirSync(join(target, '.github')).filter((name) => name.startsWith('dependabot'))
+      ).toEqual([basename(existing)]);
+    }
+  );
+}, 120_000);

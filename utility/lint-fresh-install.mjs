@@ -165,6 +165,12 @@ try {
     readOrNull(syncWorkflow) !== null,
     'kit-sync.yml was not installed'
   );
+  check(
+    'the Dependabot config is seeded',
+    readOrNull(join(repo, '.github/dependabot.yml')) ===
+      readFileSync(join(root, '.github/dependabot.yml'), 'utf8'),
+    '.github/dependabot.yml was not installed from the kit'
+  );
   // #96: the secret gate. The workflow reads .gitleaks.toml, so both must land.
   check(
     'the secret gate is installed (secret-scan.yml + .gitleaks.toml + .gitguardian.yaml)',
@@ -434,7 +440,8 @@ try {
     '--retire keeps seed files',
     existsSync(join(repo, '.github/ISSUE_TEMPLATE/bug_report.md')) &&
       existsSync(join(repo, '.github/workflows/markdown-lint.yml')) &&
-      existsSync(join(repo, '.vscode/extensions.json')),
+      existsSync(join(repo, '.vscode/extensions.json')) &&
+      existsSync(join(repo, '.github/dependabot.yml')),
     retire.stdout
   );
 
