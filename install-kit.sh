@@ -387,6 +387,84 @@ unignore_claude() {        # un-ignore shared kit files (commands, CLAUDE.md) so
   fi
 }
 
+enable_markdown_dispatch() { # keep the repo's Markdown lint workflow; add only the manual trigger
+  local f="$TARGET/.github/workflows/markdown-lint.yml" tmp status
+  [ -f "$f" ] && [ ! -L "$f" ] || return 0
+  [ "$SRC" != "$TARGET" ] || return 0
+  tmp="$(mktemp "${TMPDIR:-/tmp}/kitmarkdown.XXXXXX")"
+  status=0
+  awk -v out="$tmp" '
+    function clean(s) {
+      sub(/\r$/, "", s)
+      if (s ~ /^[ \t]*#/) return ""
+      sub(/[ \t]+#.*/, "", s)
+      return s
+    }
+    { lines[NR] = $0 }
+    END {
+      for (i = 1; i <= NR; i++) {
+        c = clean(lines[i])
+        key = c
+        sub(/:.*/, "", key)
+        gsub(/["[:space:]]/, "", key)
+        if (c ~ /^[^ \t]/ && index(c, ":") && (key == "on" || key == sprintf("%con%c", 39, 39))) { start = i; break }
+      }
+      if (!start) exit 3
+      finish = NR
+      for (i = start + 1; i <= NR; i++) {
+        c = clean(lines[i])
+        if (c ~ /^[^ \t-]/) { finish = i - 1; break }
+      }
+      for (i = start; i <= finish; i++) {
+        c = clean(lines[i])
+        if (c ~ /(^|[^A-Za-z0-9_-])workflow_dispatch([^A-Za-z0-9_-]|$)/) exit 0
+      }
+      value = clean(lines[start])
+      sub(/^[^:]*:[ \t]*/, "", value)
+      sub(/[ \t]+$/, "", value)
+      cr = (lines[start] ~ /\r$/) ? "\r" : ""
+      if (value == "") {
+        for (i = start + 1; i <= finish; i++) {
+          c = clean(lines[i])
+          if (c ~ /[^ \t]/) { child = c; break }
+        }
+        if (child == "") exit 3
+        match(child, /^[ ]*/)
+        pad = substr(child, 1, RLENGTH)
+        body = substr(child, RLENGTH + 1)
+        if (body ~ /^-/) added = pad "- workflow_dispatch" cr
+        else added = pad "workflow_dispatch:" cr
+      } else if (value ~ /^\[.*\]$/ || value ~ /^[A-Za-z_]+$/) {
+        if (value ~ /^\[/) {
+          inner = substr(value, 2, length(value) - 2)
+          replacement = (inner ~ /[^ \t]/) ? "[" inner ", workflow_dispatch]" : "[workflow_dispatch]"
+        } else replacement = "[" value ", workflow_dispatch]"
+        p = index(lines[start], ":")
+        rest = substr(lines[start], p + 1)
+        q = index(rest, value)
+        lines[start] = substr(lines[start], 1, p) substr(rest, 1, q - 1) replacement substr(rest, q + length(value))
+      } else exit 3
+
+      for (i = 1; i <= NR; i++) {
+        print lines[i] > out
+        if (i == start && added != "") print added > out
+      }
+      exit 10
+    }' "$f" || status=$?
+  case "$status" in
+    0) ;;
+    10)
+      act "update: .github/workflows/markdown-lint.yml (add workflow_dispatch; keep all other content)"
+      if [ "$DRY" -eq 0 ]; then cat "$tmp" >"$f"; fi
+      ;;
+    *)
+      echo "  NOTE: could not add the manual trigger to .github/workflows/markdown-lint.yml." >&2
+      echo "        Add workflow_dispatch under its on: section so Kit Sync can start it." >&2
+      ;;
+  esac
+  rm -f "$tmp"
+}
+
 migrate_log() {            # docs/project_log.md → private/project_log.md (once)
   local old="$TARGET/docs/project_log.md" new="$TARGET/private/project_log.md"
   [ -f "$old" ] || return 0
@@ -1119,6 +1197,7 @@ echo
 
 echo "GitHub workflows (create-if-absent — keeps your customizations):"
 apply_group workflows
+enable_markdown_dispatch
 retire_deprecated
 echo
 

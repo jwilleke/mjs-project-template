@@ -1,7 +1,7 @@
 ---
 title: Kit Distribution
 description: How the agent kit reaches downstream repos, who owns which file, and why it is not an npm package.
-last_updated: "2026-12-30"
+last_updated: "2026-12-31"
 ---
 
 # Kit Distribution
@@ -292,7 +292,7 @@ That was a real objection to `overwrite`, not to distribution, so it ships as
 
 `install-kit.sh` seeds `.github/workflows/kit-sync.yml`. On a push to the default branch, or on
 demand, the repo checks itself out, checks the kit out beside it, and — if it is behind — __runs the
-installer and opens a pull request__ labelled `P2`. Merging it is the only manual step.
+installer and opens a pull request__ labelled `P2`. Merging it is the only manual step. Kit-sync PRs should never get the `need-manager` label: review them and merge them as the assignee once the checks pass.
 
 It replaces `kit-check.yml`, which filed an issue asking someone to go and run the installer. That
 issue existed because nothing could act; once the workflow acts, the issue is noise. `install-kit.sh`
@@ -317,8 +317,15 @@ Three deliberate choices:
   `workflow_dispatch` — the check workflows, never a deploy or release workflow, which have no
   `pull_request` trigger. The run reports on the PR's head commit, so the PR shows real checks.
   The kit's `markdown-lint.yml` and `secret-scan.yml` accept `workflow_dispatch`; a repo's own check
-  workflow joins in by adding it. This needs `actions: write` in `kit-sync.yml`, which, being a
+  workflow joins in by adding it. The sync also reads the base branch's rules and starts any other
+  dispatchable workflow that reports a required check. If it cannot read those rules, it still starts
+  the kit checks and the other check workflows. Required checks it cannot start are named in the PR,
+  with a link to the workflow to change. This needs `actions: write` in `kit-sync.yml`, which, being a
   workflow, reaches each repo only at its next human-run `install-kit.sh --pr`.
+- __Existing Markdown lint workflows get the manual trigger.__ `install-kit.sh` adds only
+  `workflow_dispatch` to an existing `markdown-lint.yml` and keeps every customization. The automatic
+  sync cannot push workflow files, so deliver this one-time change with `install-kit.sh --pr`, run
+  with your own GitHub account.
 
 The one thing `GITHUB_TOKEN` cannot do is modify a file under `.github/workflows/`. Seeded workflows
 are `create-if-absent`, so this only bites when a repo is missing one — the push then fails loudly.
