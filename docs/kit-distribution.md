@@ -263,6 +263,8 @@ it because it is outside `.github/workflows/`.
 
 Updates to workflows that the kit overwrites should be made in the kit itself; a consumer-side
 change to one of those files is replaced by the next kit sync.
+One exception: if a consumer workflow already uses a higher major version of the same action,
+__the installer keeps the consumer's newer version__ and still applies the other changes from the kit.
 
 ## What is deliberately not distributed
 

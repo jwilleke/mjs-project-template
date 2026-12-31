@@ -197,3 +197,68 @@ describe('install-kit.sh seeds the Dependabot config (#158)', () => {
     }
   );
 }, 120_000);
+
+describe('install-kit.sh keeps newer GitHub Action versions (#169)', () => {
+  const installer = join(root, 'install-kit.sh');
+  const run = (target, ...args) =>
+    execFileSync(installer, [...args, target], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+  const setup = () => {
+    const target = mkdtempSync(join(work, 'actions-'));
+    execFileSync('git', ['init', '-q', target]);
+    run(target);
+    return {
+      target,
+      sync: join(target, '.github/workflows/kit-sync.yml'),
+      secret: join(target, '.github/workflows/secret-scan.yml')
+    };
+  };
+  const read = (file) => readFileSync(file, 'utf8');
+
+  it('installs actions/checkout@v7 and upgrades older actions', () => {
+    const { target, sync, secret } = setup();
+    expect(read(sync)).toBe(read(join(root, 'templates/kit-sync.yml.tmpl')));
+    expect(read(sync).split('uses: actions/checkout@v7')).toHaveLength(3);
+    writeFileSync(sync, read(sync).replaceAll('actions/checkout@v7', 'actions/checkout@v4'));
+    writeFileSync(secret, read(secret).replace('actions/cache@v6', 'actions/cache@v4'));
+    run(target);
+    expect(read(sync)).toBe(read(join(root, 'templates/kit-sync.yml.tmpl')));
+    expect(read(secret)).toBe(read(join(root, '.github/workflows/secret-scan.yml')));
+  });
+
+  it('keeps higher major versions while applying other kit changes', () => {
+    const { target, sync, secret } = setup();
+    const newerSync = read(sync).replaceAll('actions/checkout@v7', 'actions/checkout@v8');
+    const newerSecret = read(secret)
+      .replace('actions/checkout@v7', 'actions/checkout@v10.1.0')
+      .replace('actions/cache@v6', 'actions/cache@v7');
+    writeFileSync(sync, newerSync);
+    writeFileSync(secret, newerSecret);
+
+    const dry = run(target, '--dry-run');
+    expect(dry).toContain('unchanged: .github/workflows/kit-sync.yml');
+    expect(dry).toContain('unchanged: .github/workflows/secret-scan.yml');
+    expect(read(sync)).toBe(newerSync);
+
+    writeFileSync(sync, newerSync + '# local edit\n');
+    writeFileSync(secret, newerSecret + '# local edit\n');
+    run(target);
+    expect(read(sync)).toBe(newerSync);
+    expect(read(secret)).toBe(newerSecret);
+    expect(run(target)).toContain('unchanged: .github/workflows/kit-sync.yml');
+  });
+
+  it('ignores commented actions and reads quoted action versions', () => {
+    const { target, sync } = setup();
+    const original = read(join(root, 'templates/kit-sync.yml.tmpl'));
+    writeFileSync(sync, '# - uses: actions/checkout@v9\n' + original);
+    run(target);
+    expect(read(sync)).toBe(original);
+
+    writeFileSync(sync, original.replace('actions/checkout@v7', '"actions/checkout@v8" # newer'));
+    run(target);
+    expect(read(sync)).toBe(original.replaceAll('actions/checkout@v7', 'actions/checkout@v8'));
+  });
+}, 120_000);
