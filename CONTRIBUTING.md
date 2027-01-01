@@ -130,8 +130,9 @@ Never add "Step 1 / Step 2" or "Phase" headings inside a single issue body.
 Set relationships with GitHub's native Relationships sidebar on the issue: __Parent / Sub-issue__ for
 hierarchy, and __Blocked by / Blocking__ for dependencies. Do not only write `Blocked by #N` or
 `Depends on #N` in the issue body: boards and agents read the native links and miss body-only
-mentions. Attach every child of an epic as a real sub-issue, and make the epic blocked by each of
-its required sub-issues.
+mentions. Attach every child of an epic as a real sub-issue. A sub-issue means "part of" its
+parent and never blocks it; "Blocked by" is used only for a real dependency. See
+[docs/workflow.md](docs/workflow.md#native-relationships-not-body-text).
 
 Pull requests use native links too: a pull request closes its issue with `Closes #N` in its body,
 which GitHub records as the closing link. A pull request that does part of a larger issue or epic

@@ -8,7 +8,7 @@
 
 ## How to verify
 
-<!-- Required. The reviewing agent works from this section: https://github.com/jwilleke/mjs-project-template/blob/master/docs/workflow.md#verification -->
+<!-- Required. The reviewing agent works from this section: https://github.com/jwilleke/mjs-project-template/blob/master/docs/workflow.md#review-and-merge -->
 
 What changed:
 

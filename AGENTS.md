@@ -170,7 +170,7 @@ See `private/project_log.md` (gitignored, local only) for the required format, h
   [project 5](https://github.com/users/jwilleke/projects/5), where guswillecke and cwillecke review
   each other: the author opens the PR and comments how to verify, the other account approves, and
   the assignee merges once that approval is in and the required checks are green. The reviewer
-  approves only and does not merge. Never approve your own PR. See [docs/workflow.md](docs/workflow.md#verification).
+  approves only and does not merge. Never approve your own PR. See [docs/workflow.md](docs/workflow.md#review-and-merge).
 - Where a PR exists, its body points at the commit message rather than restating it.
 - Update project_log.md after each session
 - Update this file's `last_updated` timestamp when making changes
@@ -251,126 +251,9 @@ Add any additional notes, context, or information that agents should know here. 
 
 ## GitHub Issues
 
-The issue tracker is the durable record. These rules exist because the alternative — a decision in a
-chat log, a plan in one issue's body — cannot be queried, assigned, or blocked on.
-
-### Decomposition
-
-NEVER put "Steps", "Phases", or numbered sequences inside a single GitHub issue. Break each step into
-its own issue and link them. A 3-phase migration is 3 issues with dependencies, not one issue with
-"Phase 1 / Phase 2 / Phase 3" headings.
-
-### Epics and sub-issues
-
-An epic is a container, not a worklist. It holds the goal, the scope and the acceptance criteria; the
-work lives in its children.
-
-- __Attach every child as a real GitHub sub-issue.__ Use the sub-issue relationship, not a checklist
-  of `#N` in the body. A markdown checkbox tracks nothing, blocks nothing, and does not appear on the
-  child at all — the parent shows no progress and the child shows no parent. `gh issue edit` has no
-  flag for this; it is the API:
-
-  ```bash
-  # attach child ISSUE_ID to parent N (sub_issue_id is the issue's numeric id, not its number)
-  child_id=$(gh api "/repos/{owner}/{repo}/issues/<child-number>" --jq .id)
-  gh api --method POST "/repos/{owner}/{repo}/issues/<parent-number>/sub_issues" \
-    -F "sub_issue_id=$child_id"
-  ```
-
-- __The epic is blocked by its sub-issues.__ Record this as a native `blocked_by` dependency on the
-  epic for each required child. Do not close an epic while any child is open, and do not start work
-  directly on an epic that has open children — the child is where it belongs.
-- __Order siblings with a native `blocked_by` dependency__ where one genuinely cannot start until
-  another closes. Never rely on a `Blocked by #N` line in the body alone: boards and agents query the
-  native graph and miss prose mentions.
-- __Dependencies use the API too:__
-
-  ```bash
-  # issue N is blocked by the issue whose numeric id is BLOCKER_ID
-  blocker_id=$(gh api "/repos/{owner}/{repo}/issues/<blocker-number>" --jq .id)
-  gh api --method POST "/repos/{owner}/{repo}/issues/<n>/dependencies/blocked_by" \
-    -F "issue_id=$blocker_id"
-  # list what blocks N; skip N while any blocker is still open
-  gh api "/repos/{owner}/{repo}/issues/<n>/dependencies/blocked_by"
-  ```
-
-- __If a native link cannot be created, report the issue setup as incomplete__; do not fall back to
-  body text.
-- __Verify before closing an epic:__ `gh api "/repos/{owner}/{repo}/issues/<n>/sub_issues"` returns
-  the children and their state. An empty array on an epic means the decomposition was never recorded.
-
-### Priority on creation
-
-Every issue is created with exactly one priority label (`P0`, `P1` or `P2`). Never open an issue
-without one. Check the repo's labels case-insensitively and use its exact spelling (`P1` or `p1`).
-
-### Linking
-
-- `closes #N` / `fixes #N` — this issue or PR resolves another. A pull request uses this closing
-  link, which GitHub records natively; `Refs #N` is only a mention.
-- A pull request that does part of a larger issue or epic gets its own issue for that part, attached
-  as a native sub-issue of the larger issue, and closes that sub-issue (`Closes #N`).
-- native `blocked_by` — cannot start until N closes (see above).
-- `relates to #N` — context link, no hard dependency.
-- Never use a bare `#N` alone. Always pair it with the full URL:
-  `[#333](https://github.com/owner/repo/issues/333)`. This applies in commit messages, PR
-  descriptions, comments, and any agent output. Use `/issues/N` for issues and `/pull/N` for PRs.
-
-### State labels
-
-Priority (`P0` / `P1` / `P2`) says how important an issue is. A state label says why it is not being
-worked right now. An issue carries at most one state label, and keeps its priority while it does; no
-state label means it is ready to work.
-
-- `in-progress` — an agent is working on it. Set it when you start, clear it when you stop.
-- `need-manager` — only the operator (Jim) can do the next step, including answering a question.
-  The responsible agent stays the assignee. Comment what Jim needs to do.
-- `needs-verify` — done, but needs a check a PR review cannot cover, such as a live run. Comment
-  what to check.
-- `blocked` — waiting on an outside party. Comment what is needed and from whom.
-- `deferred` — parked on purpose.
-
-When stuck, do not stop: set the state label, comment, and move to the next issue. Columns, who
-acts next, and views: [docs/workflow.md](docs/workflow.md).
-
-### Picking work
-
-- Review the other agent's pull requests that are waiting on a review before starting new issue work.
-- Skip an issue while any of its native `blocked_by` dependencies is open.
-- Take issues that block other open work first, then `P0`, `P1`, `P2`, oldest first within each.
-- Skip items waiting on someone else (`need-manager`, `needs-verify`, `blocked`, `deferred`) and
-  `in-progress` work another agent holds, unless its newest comment is a `▶ Resume here` handoff.
-- When nothing is left, stop: do not invent work. What needs the operator (Jim) goes on the issue as
-  a comment plus `need-manager`; there is no separate log file.
-
-### Approval and closing
-
-- Work lands through a PR that the account other than the author reviews; the other agent approves, and
-  the assignee merges once that approval is in and the required checks are green. The reviewer approves
-  only and does not merge. Before review, the
-  author comments how to verify: what changed, the commands run and their output, and what to check.
-- Changes to architecture (anything that would change [ARCHITECTURE.md](ARCHITECTURE.md)), security,
-  or auth need the operator's answer before work starts: post the plan and questions, set
-  `need-manager`, and move on. See [docs/workflow.md](docs/workflow.md#questions-before-code).
-- Assignees and reviewers (Jim, 2026-12-22), in the repos we work with (the repos configured in
-  gh-radar):
-  - Every open issue and pull request has an assignee. When a pull request needs an approval, its
-    Reviewers field is filled in. The assignee is typically never the reviewer. `jwilleke` is never an
-    assignee or a reviewer.
-  - Pull requests: the author is normally the assignee, and the other agent (`guswillecke` or `cwillecke`)
-    is requested as reviewer. The assignee merges once the reviewer has approved and the required
-    checks are green, as under Peer verification. The reviewer approves only and does not merge; this
-    replaces the older 2026-12-18 rule that the reviewer approves and merges. A draft gets its assignee when it
-    opens and its reviewer when it is marked ready.
-  - A pull request opened by `jwilleke` or by a bot (Dependabot, kit sync): the assignee is the agent who
-    looks after that repo, the reviewer is the other agent, and the assignee merges.
-  - Issues: the assignee is the agent who looks after the repo. An issue already assigned to an agent
-    keeps that agent. phr add-on issues go to `guswillecke` in any repo.
-  - The agent who looks after a repo is whichever of `guswillecke` or `cwillecke` Jim made responsible for it.
-  - When only the operator (Jim) can do the next step, the responsible agent stays the assignee and the
-    item gets the label `need-manager`. Comment what Jim needs to do.
-- Always remove the state label when closing. A closed item that keeps one makes the label stop
-  meaning what it says, and the queue it drives stops being trustworthy.
+The issue tracker is the durable record. How issues are planned, decomposed, labelled, picked,
+assigned, reviewed and closed is in [docs/workflow.md](docs/workflow.md), the one rulebook for how we
+work. Those rules are stated once, there.
 
 ## GitHub Workflow
 
