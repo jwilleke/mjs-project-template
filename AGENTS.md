@@ -170,7 +170,7 @@ See `private/project_log.md` (gitignored, local only) for the required format, h
   [project 5](https://github.com/users/jwilleke/projects/5), where guswillecke and cwillecke review
   each other: the author opens the PR and comments how to verify, the other account approves, and
   the assignee merges once that approval is in and the required checks are green. The reviewer
-  approves only and does not merge. Never approve your own PR. See [docs/workflow.md](docs/workflow.md#verification).
+  approves only and does not merge. Never approve your own PR. See [docs/workflow.md](docs/workflow.md#review-and-merge).
 - Where a PR exists, its body points at the commit message rather than restating it.
 - Update project_log.md after each session
 - Update this file's `last_updated` timestamp when making changes

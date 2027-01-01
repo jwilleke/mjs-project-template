@@ -222,6 +222,9 @@ first within each.
 - Skip items waiting on someone else (`need-manager`, `waiting-on`, `needs-verify`, `blocked`,
   `deferred`) and `in-progress` work another agent holds, unless its newest comment is a
   `▶ Resume here` handoff.
+- A `waiting-on` issue is not skipped by the collaborator it is assigned to. That collaborator
+  treats it as finish-first work and hands it back as described in
+  [Handing work to another collaborator](#handing-work-to-another-collaborator).
 - An issue assigned to an agent is that agent's to work. Do not start, take over or reassign it.
 - After opening a pull request, do not wait idle for review. Go on to the next issue, up to the WIP
   limit.
