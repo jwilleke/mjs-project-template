@@ -241,12 +241,12 @@ fails, do not start new work.
 
 gh-radar recommends work in this order:
 
-1. **Finish first:** items that need attention now. If an item names someone it is waiting on
+1. __Finish first:__ items that need attention now. If an item names someone it is waiting on
    (`waitingOn`), it counts only for that person; if it names nobody, it counts for the work owner.
    Reviews owed, failing checks, and approved pull requests ready to merge are also handled here.
    `need-manager` items are only for humans: the human named as waiting and any human owner get them.
-2. **WIP limit:** at or over the contributor's limit, finish current work before pulling more.
-3. **Pull from Backlog:** take the first Backlog issue that is not blocked by an open dependency, is
+2. __WIP limit:__ at or over the contributor's limit, finish current work before pulling more.
+3. __Pull from Backlog:__ take the first Backlog issue that is not blocked by an open dependency, is
    not labeled `epic`, has no `blocked` or `deferred` label, and passes `canPull` (assigned
    to the contributor, or unassigned in a backlog the contributor may take from). Agents also skip
    `need-manager` items.
