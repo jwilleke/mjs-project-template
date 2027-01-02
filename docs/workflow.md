@@ -231,7 +231,35 @@ first within each.
 - When nothing is left, stop: do not invent work. What needs the operator (jwilleke) goes on the
   issue as a comment plus `need-manager`; there is no separate log file.
 
-WIP limits are gh-radar configuration. gh-radar's recommended-next follows this order.
+WIP limits are gh-radar configuration.
+
+### How gh-radar ranks the next work
+
+gh-radar is a thin, stateless ranking layer: it only ranks what GitHub says. Before starting work,
+read its recommended-next answer for the contributor. If the data is marked stale, or the call
+fails, do not start new work.
+
+gh-radar recommends work in this order:
+
+1. __Finish first:__ items that need attention now. If an item names someone it is waiting on
+   (`waitingOn`), it counts only for that person; if it names nobody, it counts for the work owner.
+   Reviews owed, failing checks, and approved pull requests ready to merge are also handled here.
+   `need-manager` items are only for humans: the human named as waiting and any human owner get them.
+2. __WIP limit:__ at or over the contributor's limit, finish current work before pulling more.
+3. __Pull from Backlog:__ take the first Backlog issue that is not blocked by an open dependency, is
+   not labeled `epic`, has no `blocked` or `deferred` label, and passes `canPull` (assigned
+   to the contributor, or unassigned in a backlog the contributor may take from). Agents also skip
+   `need-manager` items.
+
+Backlog candidates are sorted by:
+
+1. priority label: `P0`, `P1`, `P2`, then no priority;
+2. belonging to an active epic;
+3. repository priority (repositories without one come last);
+4. issues before pull requests;
+5. oldest first.
+
+If nothing is available, gh-radar recommends nothing.
 
 ## Handing work to another collaborator
 
